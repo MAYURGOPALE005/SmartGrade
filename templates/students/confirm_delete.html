@@ -1,0 +1,2 @@
+{% extends "students/base.html" %}
+{% block content %}<div class="form-panel"><h1 class="h3 fw-bold">Confirm deletion</h1><p>Are you sure you want to delete {{ kind }} <strong>{{ object }}</strong>? Related marks may also be deleted.</p><form method="post">{% csrf_token %}<button class="btn btn-danger">Yes, delete</button> <a class="btn btn-light" href="javascript:history.back()">Cancel</a></form></div>{% endblock %}
