@@ -1,4 +1,6 @@
 from django.db import models
+from django.db import transaction
+from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Student(models.Model):
@@ -12,6 +14,52 @@ class Student(models.Model):
 
     def __str__(self):
         return f"{self.roll_number} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        old_roll_number = None
+        if self.pk:
+            old_roll_number = (
+                Student.objects.filter(pk=self.pk)
+                .values_list("roll_number", flat=True)
+                .first()
+            )
+
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            self._sync_user_account(old_roll_number)
+
+    def _sync_user_account(self, old_roll_number):
+        if old_roll_number and old_roll_number != self.roll_number:
+            old_user = User.objects.filter(username=old_roll_number).first()
+            if old_user:
+                if old_user.is_staff or old_user.is_superuser:
+                    raise RuntimeError(
+                        f"Cannot change roll number because {old_roll_number} belongs to a staff account."
+                    )
+                old_user.username = self.roll_number
+                old_user.set_password(self.roll_number)
+                old_user.save(update_fields=["username", "password"])
+                return
+
+        user = User.objects.filter(username=self.roll_number).first()
+        if user:
+            if user.is_staff or user.is_superuser:
+                raise RuntimeError(
+                    f"Cannot create a student account because {self.roll_number} belongs to a staff account."
+                )
+            user.set_password(self.roll_number)
+            user.save(update_fields=["password"])
+            return
+
+        User.objects.create_user(username=self.roll_number, password=self.roll_number)
+
+    def delete(self, *args, **kwargs):
+        user = User.objects.filter(username=self.roll_number).first()
+        with transaction.atomic():
+            result = super().delete(*args, **kwargs)
+            if user and not user.is_staff and not user.is_superuser:
+                user.delete()
+        return result
 
 
 class Subject(models.Model):

@@ -12,4 +12,7 @@ urlpatterns = [
     path("subjects/add/", views.subject_create, name="subject_create"),
     path("subjects/<int:pk>/delete/", views.subject_delete, name="subject_delete"),
     path("marks/add/", views.mark_create, name="mark_create"),
+    path("student/login/", views.StudentLoginView.as_view(), name="student_login"),
+    path("student/logout/", views.StudentLogoutView.as_view(), name="student_logout"),
+    path("student/dashboard/", views.student_dashboard, name="student_dashboard"),
 ]

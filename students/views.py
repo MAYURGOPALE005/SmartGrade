@@ -1,5 +1,9 @@
 from django.contrib import messages
+from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.db.models import Count
 from .forms import StudentForm, SubjectForm, MarkForm
 from .models import Student, Subject, Mark
@@ -79,3 +83,31 @@ def student_result(request, pk):
     marks = list(student.marks.select_related("subject").all())
     result = calculate_result(marks)
     return render(request, "students/result.html", {"student": student, "marks": marks, "result": result})
+
+class StudentLoginView(LoginView):
+    template_name = "students/student_login.html"
+    redirect_authenticated_user = True
+
+    def get_success_url(self):
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            return reverse("admin:index")
+        return reverse("student_dashboard")
+
+class StudentLogoutView(LogoutView):
+    next_page = "student_login"
+
+@login_required(login_url="student_login")
+def student_dashboard(request):
+    if request.user.is_staff or request.user.is_superuser:
+        return redirect("admin:index")
+    student = Student.objects.filter(roll_number=request.user.username).first()
+    if not student:
+        logout(request)
+        return redirect("student_login")
+    marks = list(student.marks.select_related("subject").all())
+    result = calculate_result(marks)
+    return render(
+        request,
+        "students/student_dashboard.html",
+        {"student": student, "marks": marks, "result": result},
+    )

@@ -20,6 +20,11 @@ Django + MySQL student marks and grade management system.
 6. `python manage.py createsuperuser`
 7. `python manage.py runserver`
 
+Student accounts use their roll number as both login name and password. A student
+can sign in at `/student/login/` and view their own result at `/student/dashboard/`.
+When a student is created or edited, SmartGrade creates or updates this account.
+The initial data migration creates accounts for existing students.
+
 By default, local development uses SQLite so you can start immediately. To use local MySQL, set `DB_ENGINE=mysql` in `.env` and fill in DB_NAME, DB_USER, DB_PASSWORD, DB_HOST and DB_PORT.
 
 ## Railway deployment

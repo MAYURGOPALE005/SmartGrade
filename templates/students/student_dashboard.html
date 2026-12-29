@@ -1,0 +1,30 @@
+{% extends "students/student_base.html" %}
+{% block title %}My result | SmartGrade{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <p class="eyebrow mb-1">STUDENT RESULT</p>
+    <h1 class="h2 fw-bold mb-1">{{ student.name }}</h1>
+    <p class="text-secondary mb-0">Roll number: {{ student.roll_number }}</p>
+  </div>
+  <button class="btn btn-outline-primary" onclick="window.print()">Print result</button>
+</div>
+<div class="panel table-responsive mb-3">
+  <table class="table align-middle">
+    <thead><tr><th>Subject</th><th>Marks obtained</th><th>Maximum marks</th></tr></thead>
+    <tbody>
+      {% for item in marks %}
+      <tr><td>{{ item.subject.name }}</td><td>{{ item.marks_obtained }}</td><td>{{ item.subject.maximum_marks }}</td></tr>
+      {% empty %}
+      <tr><td colspan="3">No marks have been entered for this student.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="stat-card"><span>Total marks</span><strong>{{ result.total_obtained }} / {{ result.total_maximum }}</strong></div></div>
+  <div class="col-md-4"><div class="stat-card"><span>Percentage</span><strong>{{ result.percentage }}%</strong></div></div>
+  <div class="col-md-4"><div class="stat-card"><span>Grade</span><strong>{{ result.grade }}</strong><span class="mt-1">{{ result.status }}</span></div></div>
+</div>
+<p class="small text-secondary mt-3">Grade scale: A ≥ 80%, B ≥ 60%, C ≥ 40%, F below 40%.</p>
+{% endblock %}
