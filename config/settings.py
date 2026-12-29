@@ -6,10 +6,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-local-development-only-change-me")
-DEBUG = os.getenv("DEBUG", "True").lower() in ("1", "true", "yes")
+ON_RAILWAY = "RAILWAY_ENVIRONMENT" in os.environ
+DEBUG = os.getenv("DEBUG", "False" if ON_RAILWAY else "True").lower() in ("1", "true", "yes")
 ALLOWED_HOSTS = [host.strip() for host in os.getenv(
     "ALLOWED_HOSTS", "127.0.0.1,localhost"
 ).split(",") if host.strip()]
+# Railway sets this to the service's public domain.
+if os.getenv("RAILWAY_PUBLIC_DOMAIN"):
+    ALLOWED_HOSTS.append(os.environ["RAILWAY_PUBLIC_DOMAIN"])
 
 INSTALLED_APPS = [
     "django.contrib.admin",
